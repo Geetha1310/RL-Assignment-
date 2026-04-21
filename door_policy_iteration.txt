@@ -1,0 +1,57 @@
+# States
+states = ["no_one", "far", "near", "passing"]
+# Actions
+actions = ["open", "close", "wait"]
+# Rewards (state, action)
+rewards = {
+    ("no_one", "open"): -10,
+    ("no_one", "close"): 5,
+    ("no_one", "wait"): 2,
+    ("far", "open"): -5,
+    ("far", "close"): 2,
+    ("far", "wait"): 5,
+    ("near", "open"): 10,
+    ("near", "close"): -5,
+    ("near", "wait"): 5,
+    ("passing", "open"): 10,
+    ("passing", "close"): -10,
+    ("passing", "wait"): 2
+}
+# Initial random policy
+policy = {
+    "no_one": "open",
+    "far": "open",
+    "near": "close",
+    "passing": "wait"
+}
+# Initialize value function
+V = {s: 0 for s in states}
+gamma = 0.9   # discount factor
+# POLICY ITERATION
+is_stable = False
+while not is_stable:
+    
+    # -------- Policy Evaluation --------
+    for _ in range(10):  # repeat to update values
+        for s in states:
+            a = policy[s]
+            V[s] = rewards[(s, a)] + gamma * V[s]
+    # -------- Policy Improvement --------
+    is_stable = True
+    for s in states:
+        old_action = policy[s]
+        # find best action
+        best_action = None
+        best_value = float("-inf")
+        for a in actions:
+            value = rewards[(s, a)] + gamma * V[s]
+            if value > best_value:
+                best_value = value
+                best_action = a
+        policy[s] = best_action
+        if old_action != best_action:
+            is_stable = False
+# Final Result
+print("Optimal Policy:")
+for s in states:
+    print(s, "->", policy[s])
